@@ -53,6 +53,44 @@ int SuitsToInt(CardSuit suit) => switch {
 };
 ```
 
+### [NoDefault] attribute
+
+Mark a type with `[NoDefault]` to require an `unsafe` context for `default`, a `null` literal
+converted to that type, or construction through an implicit parameterless struct constructor.
+Allocating an array of protected elements also requires `unsafe` unless an initializer supplies
+the elements or a dimension is known to be zero. The array reference itself is not protected.
+Fields and auto-properties of protected types need an initializer or a direct assignment on every
+normally completing constructor path unless the declaration or constructor is `unsafe`.
+A struct that stores a protected value is also protected against default construction when the
+analyzer can see its fields. Mark the struct itself to carry that guarantee across assemblies.
+
+Apply `[NoDefault]` to a generic type or method's **type parameter** to let it accept protected
+arguments. Its body then follows the same default-creation rules for that parameter. Inferred
+arguments are checked too, and `unsafe` does not bypass this substitution rule. To use an `unsafe`
+escape hatch, enable `AllowUnsafeBlocks` in your project.
+
+```csharp
+using StaticCs;
+
+static T Identity<[NoDefault] T>(T value) => value;
+
+Token token = Identity(new Token(42));
+// Token invalid = default; // STATICCS004
+unsafe
+{
+    Token sentinel = default;
+}
+
+[NoDefault]
+public readonly struct Token(int id)
+{
+    public int Id { get; } = id;
+}
+```
+
+This is a source-level check, not a runtime invariant. It does not verify code built without the
+analyzer or trace values returned by external code. Constructor checks do not follow helper calls
+or assume that an assignment inside a `try` ran before an exception reached a `catch`.
 
 ## Subpackages
 

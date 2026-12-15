@@ -5,6 +5,9 @@ public enum DiagId
     ClosedEnumConversion = 1,
     SwitchOnClosedSuppress = 2,
     ClassOrRecordMustBeClosed = 3,
+    NoDefaultInSafeContext = 4,
+    NoDefaultTypeArgument = 5,
+    UninitializedNoDefaultMember = 6,
 }
 
 public static class DiagUtils
